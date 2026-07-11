@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { Vehicle, VehicleFormData } from '../types';
 
 const CATEGORIES = ['sedan', 'suv', 'truck', 'sports', 'electric', 'luxury'];
@@ -33,6 +33,21 @@ export function VehicleForm({ initial, onSubmit, onCancel, submitLabel }: Vehicl
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (initial) {
+      setForm({
+        make: initial.make,
+        model: initial.model,
+        category: initial.category,
+        price: initial.price,
+        quantity: initial.quantity,
+      });
+    } else {
+      setForm(emptyForm);
+    }
+    setError('');
+  }, [initial]);
+
   function updateField<K extends keyof VehicleFormData>(key: K, value: VehicleFormData[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
@@ -52,7 +67,6 @@ export function VehicleForm({ initial, onSubmit, onCancel, submitLabel }: Vehicl
 
   return (
     <form className="vehicle-form" onSubmit={handleSubmit}>
-      <h3>{submitLabel}</h3>
       {error && <div className="alert error">{error}</div>}
 
       <div className="form-grid">

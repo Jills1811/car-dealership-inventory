@@ -6,7 +6,7 @@ interface VehicleCardProps {
   onPurchase: (id: number) => void;
   onEdit: (vehicle: Vehicle) => void;
   onDelete: (id: number) => void;
-  onRestock: (id: number, amount: number) => void;
+  onOpenRestock: (vehicle: Vehicle) => void;
   actionLoading: number | null;
 }
 
@@ -25,7 +25,7 @@ export function VehicleCard({
   onPurchase,
   onEdit,
   onDelete,
-  onRestock,
+  onOpenRestock,
   actionLoading,
 }: VehicleCardProps) {
   const outOfStock = vehicle.quantity === 0;
@@ -60,14 +60,7 @@ export function VehicleCard({
             <button className="btn secondary" disabled={loading} onClick={() => onEdit(vehicle)}>
               Edit
             </button>
-            <button
-              className="btn secondary"
-              disabled={loading}
-              onClick={() => {
-                const amount = prompt('Restock amount:', '5');
-                if (amount) onRestock(vehicle.id, Number(amount));
-              }}
-            >
+            <button className="btn secondary" disabled={loading} onClick={() => onOpenRestock(vehicle)}>
               Restock
             </button>
             <button className="btn danger" disabled={loading} onClick={() => onDelete(vehicle.id)}>

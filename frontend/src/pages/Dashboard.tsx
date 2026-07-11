@@ -13,6 +13,8 @@ import { SearchFilters, Vehicle, VehicleFormData } from '../types';
 import { SearchBar } from '../components/SearchBar';
 import { VehicleCard } from '../components/VehicleCard';
 import { VehicleForm } from '../components/VehicleForm';
+import { Modal } from '../components/Modal';
+import { RestockModal } from '../components/RestockModal';
 
 const emptyFilters: SearchFilters = {
   make: '',
@@ -31,6 +33,19 @@ export function Dashboard() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [restockingVehicle, setRestockingVehicle] = useState<Vehicle | null>(null);
+
+  function handleEdit(vehicle: Vehicle) {
+    setShowAddForm(false);
+    setRestockingVehicle(null);
+    setEditingVehicle(vehicle);
+  }
+
+  function handleOpenRestock(vehicle: Vehicle) {
+    setShowAddForm(false);
+    setEditingVehicle(null);
+    setRestockingVehicle(vehicle);
+  }
 
   const loadVehicles = useCallback(async () => {
     setLoading(true);
@@ -94,13 +109,12 @@ export function Dashboard() {
   }
 
   async function handleRestock(id: number, amount: number) {
-    if (!amount || amount <= 0) return;
     setActionLoading(id);
     try {
       const updated = await restockVehicle(id, amount);
       setVehicles((prev) => prev.map((v) => (v.id === id ? updated : v)));
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Restock failed');
+      throw err instanceof Error ? err : new Error('Restock failed');
     } finally {
       setActionLoading(null);
     }
@@ -158,19 +172,35 @@ export function Dashboard() {
         )}
 
         {showAddForm && (
-          <VehicleForm
-            submitLabel="Add Vehicle"
-            onSubmit={handleAddVehicle}
-            onCancel={() => setShowAddForm(false)}
-          />
+          <Modal title="Add Vehicle" onClose={() => setShowAddForm(false)}>
+            <VehicleForm
+              submitLabel="Add Vehicle"
+              onSubmit={handleAddVehicle}
+              onCancel={() => setShowAddForm(false)}
+            />
+          </Modal>
         )}
 
         {editingVehicle && (
-          <VehicleForm
-            initial={editingVehicle}
-            submitLabel="Update Vehicle"
-            onSubmit={handleUpdateVehicle}
-            onCancel={() => setEditingVehicle(null)}
+          <Modal
+            title={`Edit ${editingVehicle.make} ${editingVehicle.model}`}
+            onClose={() => setEditingVehicle(null)}
+          >
+            <VehicleForm
+              key={editingVehicle.id}
+              initial={editingVehicle}
+              submitLabel="Update Vehicle"
+              onSubmit={handleUpdateVehicle}
+              onCancel={() => setEditingVehicle(null)}
+            />
+          </Modal>
+        )}
+
+        {restockingVehicle && (
+          <RestockModal
+            vehicle={restockingVehicle}
+            onSubmit={(amount) => handleRestock(restockingVehicle.id, amount)}
+            onClose={() => setRestockingVehicle(null)}
           />
         )}
 
@@ -188,9 +218,9 @@ export function Dashboard() {
                 vehicle={vehicle}
                 isAdmin={isAdmin}
                 onPurchase={handlePurchase}
-                onEdit={setEditingVehicle}
+                onEdit={handleEdit}
                 onDelete={handleDelete}
-                onRestock={handleRestock}
+                onOpenRestock={handleOpenRestock}
                 actionLoading={actionLoading}
               />
             ))}

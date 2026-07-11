@@ -111,15 +111,17 @@ npm test
 
 ### Test Report (Latest Run)
 
+See [TEST_REPORT.txt](./TEST_REPORT.txt) for the full output.
+
 ```
 Test Suites: 2 passed, 2 total
 Tests:       21 passed, 21 total
 
 Coverage:
-  Statements: 86.66%
-  Branches:   66.15%
+  Statements: 86.27%
+  Branches:   64.61%
   Functions:  87.17%
-  Lines:      87.69%
+  Lines:      87.30%
 ```
 
 Tests cover authentication (register, login, validation) and all vehicle endpoints (CRUD, search, purchase, restock, role-based access).
@@ -136,8 +138,15 @@ Commit history reflects this journey with descriptive messages at each step.
 
 ## Screenshots
 
-> Add screenshots of the running app here after starting both servers.
-> Suggested captures: Login page, vehicle dashboard, search results, admin add-vehicle form.
+**Login page**
+
+![Login page](./docs/screenshots/01-login.png)
+
+**Vehicle dashboard** (customer view with search filters and purchase buttons)
+
+![Vehicle dashboard](./docs/screenshots/02-dashboard.png)
+
+> Admin users see additional controls: Add Vehicle, Edit, Restock, and Delete on each card.
 
 ## My AI Usage
 
